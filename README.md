@@ -4,6 +4,8 @@
 
 Works with **Claude Code**, **Gemini CLI** and **Antigravity** on macOS or Windows. It can't render on a phone.
 
+**👉 Full step-by-step guide (every tool + every terminal command): [HOW_TO_USE.md](HOW_TO_USE.md)**
+
 ## Install (new computer)
 1. Install the system tools:
    - macOS: `brew install node@22 ffmpeg whisper-cpp`
