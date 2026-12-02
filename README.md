@@ -6,6 +6,17 @@ Works with **Claude Code**, **Gemini CLI** and **Antigravity** on macOS or Windo
 
 **👉 Full step-by-step guide (every tool + every terminal command): [HOW_TO_USE.md](HOW_TO_USE.md)**
 
+## Example reels (made with this skill)
+Both were made end to end with `/ast-toon-world` from a Hindi voice-over, with Roman Hinglish captions, Lite light and a new world built for each story. Click a picture to watch the full reel.
+
+| How do astronauts exercise in space? (47 s) | The office room where nobody works (72 s) |
+|---|---|
+| [![Astronaut space gym reel](examples/astronaut_space_gym.jpg)](examples/astronaut_space_gym.mp4) | [![Japan office room reel](examples/japan_office_room.jpg)](examples/japan_office_room.mp4) |
+| ![Astronaut preview](examples/astronaut_space_gym_preview.gif) | ![Office preview](examples/japan_office_room_preview.gif) |
+| World: space-station gym (treadmill with bungee cords, seatless bike, squat machine with pistons). 3 new astronaut characters. | World: modern office in 3 rooms (open office, tiny side room, boss office), bold colours and golden light. 5 new office characters. |
+
+The worlds and characters from these reels now ship with the skill (`engine/src/engine/kits/station`, `kits/office`), so your next reel in a gym or an office starts from them.
+
 ## Easiest install (no coding needed)
 1. Install **one** AI app on your Mac or Windows PC:
    - **Claude** desktop app (claude.ai/download), then open the **Code** tab; or
