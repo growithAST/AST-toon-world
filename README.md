@@ -6,7 +6,21 @@ Works with **Claude Code**, **Gemini CLI** and **Antigravity** on macOS or Windo
 
 **👉 Full step-by-step guide (every tool + every terminal command): [HOW_TO_USE.md](HOW_TO_USE.md)**
 
-## Install (new computer)
+## Easiest install (no coding needed)
+1. Install **one** AI app on your Mac or Windows PC:
+   - **Claude** desktop app (claude.ai/download), then open the **Code** tab; or
+   - **Antigravity** (antigravity.google).
+2. Open a new chat (Claude Code: pick any folder, e.g. Documents; Antigravity: open any folder) and paste this message:
+   ```text
+   Install this skill for me: https://github.com/growithAST/-AST-toon-world
+   Read its INSTALL_FOR_AI.md and follow it. I'm not technical, so explain each step simply and ask me before installing anything.
+   ```
+3. Say **yes** when it asks to install a program. On a Mac it may ask you to paste **one** command into the Terminal app and type your Mac password (the AI isn't allowed to type it for you).
+4. When it says **Done**, open a **new chat** and type **`/ast-toon-world`** (Antigravity: *"Use the ast-toon-world skill and start"*).
+
+You need: about **3 GB free** disk space, internet for the first install (~1 GB of free downloads), and a GitHub sign-in if the repo is private.
+
+## Install by hand (terminal)
 1. Install the system tools:
    - macOS: `brew install node@22 ffmpeg whisper-cpp`
    - Windows: `winget install OpenJS.NodeJS.LTS Gyan.FFmpeg` (then `pip install faster-whisper`)

@@ -6,6 +6,16 @@ What you get: a 9:16 reel (Shorts / Reels) with white ball-head characters in a 
 
 ---
 
+## Part 0: Not technical? Let the AI install it
+Open the Claude desktop app (**Code** tab) or Antigravity, start a new chat, and paste:
+```text
+Install this skill for me: https://github.com/growithAST/-AST-toon-world
+Read its INSTALL_FOR_AI.md and follow it. I'm not technical, so explain each step simply and ask me before installing anything.
+```
+Say yes to its questions. On a Mac you may need to paste one command into the Terminal app and type your password. When it says Done, open a new chat and type `/ast-toon-world`. Then go to Part 2. You can skip Part 1, which the AI does for you.
+
+---
+
 ## Part 1: One-time install (every tool needs this)
 
 ### 1.1 System tools
