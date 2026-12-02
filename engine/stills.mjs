@@ -1,0 +1,27 @@
+// Storyboard stills: bundle once, render chosen frames as PNGs (no video render).
+// usage (run from this engine folder): node stills.mjs <story slug> <outDir> <frames comma> [lite|full] [scale]
+import {bundle} from '@remotion/bundler';
+import {renderStill, selectComposition} from '@remotion/renderer';
+import path from 'path';
+import fs from 'fs';
+import webpack from 'webpack';
+
+const [slug, out, frames, look = 'lite', scale = '0.5'] = process.argv.slice(2);
+if (!slug || !out || !frames) { console.error('usage: node stills.mjs <slug> <outDir> <frames> [lite|full] [scale]'); process.exit(2); }
+const here = path.dirname(new URL(import.meta.url).pathname);
+fs.mkdirSync(out, {recursive: true});
+// same webpack override as remotion.config.ts (the bundle() API does not read that file)
+const webpackOverride = (c) => {
+  const plugins = look === 'full'
+    ? [...(c.plugins ?? []), new webpack.NormalModuleReplacementPlugin(/(^|\/)chars\/(rig|charparts|faceLight)$/, (r) => { r.request = r.request.replace(/chars\/(rig|charparts|faceLight)$/, 'chars_full/$1'); })]
+    : c.plugins;
+  return {...c, plugins, resolve: {...c.resolve, alias: {...(c.resolve?.alias ?? {}), '@story': path.resolve(here, 'src/videos', slug)}}};
+};
+const serveUrl = await bundle({entryPoint: path.join(here, 'src/index.ts'), webpackOverride, publicDir: path.join(here, 'public')});
+const opts = {chromiumOptions: process.platform === 'darwin' ? {gl: 'angle'} : {}, timeoutInMilliseconds: 600000, inputProps: {voice: false}};
+const composition = await selectComposition({serveUrl, id: 'Video', ...opts});
+for (const f of frames.split(',').map(Number)) {
+  const t = Date.now(), fr = Math.max(0, Math.min(composition.durationInFrames - 1, f));
+  await renderStill({composition, serveUrl, output: path.join(out, `f${String(fr).padStart(5, '0')}.png`), frame: fr, scale: Number(scale), ...opts});
+  console.log('frame', fr, ((Date.now() - t) / 1000).toFixed(1) + 's');
+}

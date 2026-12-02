@@ -1,0 +1,9 @@
+.DS_Store
+__pycache__/
+*.pyc
+engine/node_modules/
+engine/out/
+engine/public/
+engine/src/videos/*
+!engine/src/videos/_template/
+!engine/src/videos/01_example/
