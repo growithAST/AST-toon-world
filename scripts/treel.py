@@ -14,6 +14,9 @@
   python scripts/treel.py render PROJECT [--look lite|full] [--size full|preview]
                                                        MP4 -> renders/ (refuses unless the current story is approved), adds the music bed
   python scripts/treel.py sheets PROJECT VIDEO         contact sheets every 0.5 s -> work/sheets/ (watch the WHOLE video)
+                                                       + brightness / colour numbers, compared with the reference if there is one
+  python scripts/treel.py reference PROJECT VIDEO      study a reference video (look only): contact sheets every 1 s, its colour
+                                                       palette, brightness / saturation / cut numbers -> work/reference/ + plan.json
 
 PROJECT/story/ is the source of truth. Every engine step first copies it to ENGINE/src/videos/<slug>/ and the voice to
 ENGINE/public/<slug>/voice.wav (the story files import the engine by relative path, so they must sit inside it).
@@ -25,6 +28,7 @@ SK = Path(__file__).resolve().parent.parent
 ENG = SK / 'engine'
 TEMPLATE = ENG / 'src' / 'videos' / '_template'
 WHISPER_MODEL = Path(os.environ.get('TOON_WHISPER_MODEL', Path.home() / '.whisper-models' / 'ggml-large-v3-turbo-q5_0.bin'))
+BRIGHT_MIN, SAT_MIN = 118, 30   # bright-colour target for every reel (2 fps average Y and SATAVG, see look_stats)
 NODE_DIRS = ['/opt/homebrew/opt/node@22/bin', '/usr/local/opt/node@22/bin', '/opt/homebrew/opt/node@20/bin']
 
 
@@ -419,6 +423,78 @@ def cmd_sheets(a):
     S.mkdir(parents=True)
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(a.video), '-vf', 'fps=2,scale=216:384,tile=8x3', str(S / 'sheet_%02d.jpg')], check=True)
     print(f'{len(list(S.glob("*.jpg")))} sheets (every 0.5 s, 12 s per sheet) -> {S}')
+    st, ref = look_stats(a.video), (plan.get('reference') or {}).get('look')
+    if st:
+        print('look of this video:', st)
+        if ref:
+            for k in ('brightness', 'saturation', 'colourful_share', 'dark_share', 'cuts_per_10s'):
+                print(f'  {k:16s} ours {st[k]:>6}   reference {ref[k]:>6}')
+            if st['saturation'] < 0.9 * ref['saturation'] or st['brightness'] < 0.9 * ref['brightness']:
+                print('  -> duller or darker than the reference: brighten / recolour the world before the next version')
+        # house rule (SKILL.md "Colour and light"): always bright and colourful, reference or not
+        if st['brightness'] < BRIGHT_MIN or st['saturation'] < SAT_MIN:
+            print(f'  -> below the bright-colour target (brightness >= {BRIGHT_MIN}, saturation >= {SAT_MIN}): '
+                  'more saturated walls / floors, warmer key light, lift the dark night beats')
+        else:
+            print(f'  bright-colour target met (brightness >= {BRIGHT_MIN}, saturation >= {SAT_MIN})')
+
+
+# ---------------------------------------------------------------- reference look
+def look_stats(video):
+    """brightness (Y 0-255), saturation (0-~180), share of frames that are dark / colourful, cuts per 10 s, sampled at 2 fps"""
+    r = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(video), '-vf', 'fps=2,scale=270:480,signalstats,metadata=print:file=-', '-f', 'null', '-'],
+                       capture_output=True, text=True)
+    Y = [float(x) for x in re.findall(r'signalstats\.YAVG=([\d.]+)', r.stdout)]
+    S = [float(x) for x in re.findall(r'signalstats\.SATAVG=([\d.]+)', r.stdout)]
+    c = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(video), '-vf', "scale=270:480,select='gt(scene,0.35)',metadata=print:file=-", '-f', 'null', '-'],
+                       capture_output=True, text=True)
+    cuts, d = len(re.findall(r'pts_time', c.stdout)), dur_of(video) or 1
+    if not Y:
+        return None
+    m = lambda v: sum(v) / len(v)
+    return {'brightness': round(m(Y), 1), 'saturation': round(m(S), 1), 'dark_share': round(sum(y < 60 for y in Y) / len(Y), 2),
+            'colourful_share': round(sum(x > 45 for x in S) / len(S), 2), 'cuts_per_10s': round(cuts / d * 10, 2), 'seconds': round(d, 1)}
+
+
+def palette(video, out_png, n=12):
+    """the n main colours of the video (hex), via ffmpeg palettegen; also saved as a swatch strip"""
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(video), '-vf', f'fps=1,scale=270:480,palettegen=max_colors={n}:reserve_transparent=0:stats_mode=full',
+                    str(out_png)], check=True)
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(out_png), '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True).stdout
+    cols = []
+    for i in range(0, len(raw) - 2, 3):
+        h = '#%02x%02x%02x' % tuple(raw[i:i + 3])
+        if h not in cols:
+            cols.append(h)
+    return cols[:n]
+
+
+def cmd_reference(a):
+    P, plan = proj(a.project)
+    R_ = P / 'work' / 'reference'
+    if R_.exists():
+        shutil.rmtree(R_)
+    R_.mkdir(parents=True)
+    v = Path(a.video).expanduser().resolve()
+    if not v.exists():
+        sys.exit(f'no such video: {v}')
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(v), '-vf', 'fps=1,scale=216:384,tile=8x4', str(R_ / 'ref_sheet_%02d.jpg')], check=True)
+    st, cols = look_stats(v), palette(v, R_ / 'palette.png')
+    plan['reference'] = {'video': str(v), 'look': st, 'palette': cols}
+    (P / 'plan.json').write_text(json.dumps(plan, ensure_ascii=False, indent=1), encoding='utf-8')
+    md = [f'# Reference look: {v.name}', '', 'LOOK ONLY. Take the genre (colours, light, shadow, camera rhythm). Never copy its characters, sets, signs,',
+          'props, text, jokes or script, and never name the channel publicly. If the user\'s script follows its story beat for beat, say so.', '',
+          '| measure | reference |', '|---|---|'] + [f'| {k} | {val} |' for k, val in (st or {}).items()] + [
+          '', 'Main colours: ' + ' '.join(f'`{c}`' for c in cols), '',
+          '## Fill this in after looking at every ref_sheet (one row per location)', '',
+          '| location | wall / floor colours | light (direction, warm/cool, patches) | shadows (strength, corners) | camera habits |', '|---|---|---|---|---|', '|  |  |  |  |  |', '',
+          'Then build each location as a world kit with OUR OWN colours of the same strength (see SKILL.md "Colour and light"),',
+          'and after the render check `treel.py sheets` numbers against the reference (brightness, saturation, colourful share).']
+    (R_ / 'reference.md').write_text('\n'.join(md) + '\n', encoding='utf-8')
+    print(f'reference: {len(list(R_.glob("ref_sheet_*.jpg")))} sheets (1 s per frame, 32 s per sheet) -> {R_}')
+    print(f'look: {st}')
+    print('colours:', ' '.join(cols))
+    print(f'notes to fill in: {R_ / "reference.md"}  (read every sheet first)')
 
 
 # ---------------------------------------------------------------- main
@@ -433,6 +509,7 @@ def main():
     s = sp.add_parser('storyboard'); s.add_argument('project'); s.add_argument('--look', choices=['lite', 'full']); s.set_defaults(fn=cmd_storyboard)
     s = sp.add_parser('render'); s.add_argument('project'); s.add_argument('--look', choices=['lite', 'full']); s.add_argument('--size', choices=['full', 'preview'], default='full'); s.set_defaults(fn=cmd_render)
     s = sp.add_parser('sheets'); s.add_argument('project'); s.add_argument('video'); s.set_defaults(fn=cmd_sheets)
+    s = sp.add_parser('reference'); s.add_argument('project'); s.add_argument('video'); s.set_defaults(fn=cmd_reference)
     a = ap.parse_args(); a.fn(a)
 
 

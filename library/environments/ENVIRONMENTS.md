@@ -14,6 +14,22 @@ Reference code: `code/src/engine/kits/`. All sets are low-poly 3D with flat toon
 - **Cars** (`Car`: colour, doors, driver, wheel spin) and **parking meters** (`Meter`: coin slot, flag, rise) + extras (table & chairs, light bulb, placards).
 - Sky: day sky backdrop and a time-of-day switch (day / evening / night / indoor) in the original — basic version only in this kit.
 
+## 3 · Space-station exercise module (`kits/station/station.tsx`, made for R21, 2026-12-02)
+- Cutaway room open toward +z (camera side): back wall z = 3, floor y = 0, ceiling y = 3.2, side walls x = ±6, runs to z = 14. Keep camera elevation low (≤ 8°) on wide shots, or the ceiling hides faces.
+- Cream quilted wall panels with blue-grey seams, velcro patches, yellow handrails, stowage bags, red cable run, ceiling light strips.
+- Round window with Earth (limb, clouds, stars), a wall screen (`GymState.screen`: bone counter / machine list / subscribe + bell), a wall clock with settable hours (`clockH`).
+- Machines, decks flush with the floor (people stay at y = 0): **treadmill** (scrolling belt, red bungee cords from the runner's hips, act `run`), **seatless bike** (flywheel; pedals follow the rider's feet, act `cycle`), **ARED** squat rack (guide columns, blue pistons, bar between the lifter's hands, act `squat`).
+- Floating props: crate on a pointing finger, a dumbbell that drifts up after release, background water bubble + pen.
+- Checkers: `stationSolids()` / `stationLogicSolids()`; cast `astro`, `astro2`, `astro3` (flight suits, plain star patch, no agency logo or flag).
+
+## 4 · Modern office, three cutaway rooms (`kits/office/office.tsx`, made for R22, 2026-12-02)
+- **Open-plan floor** (x -6..6): teal walls, deep blue carpet, a big city window on the back wall, 4 orange desks with side monitors, orange partitions, red-orange chairs, water cooler, plant, posters, a binder shelf, wall clock.
+- **Tiny side room** (x 17.5..22.5): mustard-orange walls, purple-blue carpet, a small high window, two bare desks, wall clock, tally marks on the right wall, a teal door in the left wall (`doorOpen`, SUBSCRIBE sticky note `note`).
+- **Boss office** (x 37..43): deep red walls and carpet, dark wood desk with a LABOUR LAW book, window, binder shelf, plant.
+- Every room: darker upper walls and corners, warm window light patches on floors and walls. Looks best with `golden` light (long raking shadows); `MOOD` for cool / night-blue scenes.
+- Story props via `OfficeState`: desk calendar (FRIDAY / MONDAY), dropping pay slip, family photo frames on a desk, the old man's newspaper + mug or a wiped-clean desk, clock hours.
+- Desk tops 0.62 m; sit people with `seatOf(desk)` + `sit: true`. Checkers: `officeSolids()` / `officeLogicSolids()`.
+
 ## Palette (base, flat — not the premium light/grade)
 | use | colours |
 |---|---|

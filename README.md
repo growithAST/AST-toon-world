@@ -39,7 +39,7 @@ You need: about **3 GB free** disk space, internet for the first install (~1 GB 
    The first storyboard also downloads a Chrome for rendering (~150 MB). Keep ~3 GB free on the disk.
 
 ## Use
-Open your AI tool and say: **"make an ast-toon-world reel"** (Claude Code: `/ast-toon-world`). It asks 7 questions (story, voice language, caption language, length, world, light, music), then walks you through script → your voice → plan → storyboard → render.
+Open your AI tool and say: **"make an ast-toon-world reel"** (Claude Code: `/ast-toon-world`). It asks 8 questions (story, voice language, caption language, length, world, light, music, optional reference video), then walks you through script → your voice → plan → storyboard → render.
 
 ## What's inside
 | Folder | What |

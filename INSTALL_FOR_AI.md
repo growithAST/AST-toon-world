@@ -60,7 +60,7 @@ Say exactly this (adapt the tool name):
 
 > Done! The **ast-toon-world** skill is installed.
 > Start a **new chat** (or restart the app), then type **`/ast-toon-world`** and press Enter.
-> I'll ask you 7 quick questions (your story or voice-over, voice language, caption language, length, world, light, music). Then I write the script if you want, you record your own voice, and I always show you a storyboard before making the video.
+> I'll ask you 8 quick questions (your story or voice-over, voice language, caption language, length, world, light, music, and an optional reference video whose look you like). Then I write the script if you want, you record your own voice, and I always show you a storyboard before making the video.
 
 If the tool has no slash commands (Gemini CLI, Antigravity), they can type: *"Use the ast-toon-world skill and start."*
 For Gemini CLI / Antigravity it is most reliable to open or start the tool inside `~/AI-Skills/ast-toon-world`, where `GEMINI.md` / `AGENTS.md` are read automatically.

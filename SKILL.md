@@ -4,13 +4,16 @@ description: >-
   Makes 9:16 animated story Shorts / Reels in the "toon world" look: flat white ball-head characters with
   stick limbs and dark ink outlines, living in a lit low-poly 3D cartoon world, a camera that travels and
   pushes in on key words, one bold white caption of 1-3 words at a time. Any topic (strange facts, history,
-  science, inventions), any world (the kit has a 1930s street + grocery store; new worlds are built in the
-  same style and kept for later reels). The user always brings their own voice-over; the skill asks the start
+  science, inventions, office / workplace stories), any world (built so far: 1930s street, grocery store,
+  space-station gym, modern office; any other world is built in the same style and kept for later reels),
+  always in bright, varied colours with shaped light and shadow. Optional reference video: the skill studies
+  its colours, light and camera rhythm (look only, never its characters, sets or script) and matches them.
+  The user always brings their own voice-over; the skill asks the start
   questions, writes the script if asked, transcribes the voice, plans beats + camera, checks logic and
   framing with code, shows a storyboard of real frames, and renders only after the user's OK. Free and local
   (three.js + Remotion, whisper, ffmpeg). Use for "/ast-toon-world", "toon world reel", "ball-head cartoon
   short", "animated story short like the astronaut / prison / samurai reference videos", or when the user gives
-  a topic, script or voice-over and wants this look.
+  a topic, script, voice-over or reference video and wants this look.
 ---
 
 # Toon-world story reels
@@ -35,7 +38,8 @@ Assume the user is a beginner: say in one or two plain sentences what each step 
 - Node / ffmpeg / whisper missing: show the command the table prints and ask them to run it.
 
 ## Step 1: start questions (one message)
-Copy `references/start_questions.md` (story, voice language, caption language, length, world, light, music). Use the defaults for anything skipped and say which.
+Copy `references/start_questions.md` (story, voice language, caption language, length, world, light, music, **reference video**). Use the defaults for anything skipped and say which.
+**Reference video given:** right after `init`, `treel.py reference PROJECT VIDEO` (sheets every 1 s, its main colours, brightness / saturation / cut numbers saved in `plan.json`). Read every sheet, fill in `work/reference/reference.md` (one row per location), and build from that (see "Any world from a reference").
 
 ## Step 2: walkthrough (tell the user where they are: "Step 3 of 7: plan")
 | # | You do | The user does |
@@ -46,7 +50,7 @@ Copy `references/start_questions.md` (story, voice language, caption language, l
 | 4 | **Plan:** write `plan.json` → `beats` (one per shot, `w` = word range, `what` = who/where/what) and `captions` (1–3 words each, `w` = word range, `text` in the caption language: for a Hindi voice write Roman Hinglish, lowercase, as said). Then `treel.py timeline PROJECT`. Show the beat list (name, time, what we see) and the cast in one short table. | OK the plan |
 | 5 | **Build** `story/` (see "Writing the story code"), new world kit if needed. `treel.py check PROJECT` until GATES PASS. | — |
 | 6 | **Storyboard:** `treel.py storyboard PROJECT` (add `--look full` to compare) → show `work/storyboard/storyboard.png` and paste `storyboard.md`. Ask "OK to render, or what should change?" **Stop.** | OK or notes |
-| 7 | Notes → edit → check → storyboard again. On OK: `treel.py approve PROJECT` → `treel.py render PROJECT` → `treel.py sheets PROJECT <mp4>` (look at every sheet) → give the MP4 path. | watch it |
+| 7 | Notes → edit → check → storyboard again. On OK: `treel.py approve PROJECT` → `treel.py render PROJECT` → `treel.py sheets PROJECT <mp4>` (look at every sheet; it also prints brightness / saturation against the bright-colour target and the reference) → give the MP4 path. | watch it |
 
 Optional live editing at any time: `treel.py preview PROJECT` (Remotion Studio in the browser; edit `PROJECT/story`, not the engine copy).
 
@@ -59,15 +63,31 @@ Read `engine/CODE_README.md` once. The story is 5 small files; the engine does t
 - `stage.ts`: `stage(f)`: per beat (`switch (s.name)`), who stands where, what they do (`seq(lf, [[frame, act, expr], …])`), gaze. Time things to words with `WF('beat', i)` (local frame of word index i, works for Hindi) or `W('beat', 'word')` (English words only). Import `WF` from `../../engine/core/clock`.
 - `takes.ts`: one continuous camera take per beat: `K(time, subject, size, az, el, fov, {push, move})`. Use `WT(i)` (real seconds of word i) to push in on a key word. Rules: `references/kit/03_CAMERA_GRAMMAR.md` (travel instead of cutting, push-ins on the key word, new framing every ~2–3 s).
 - `set.tsx`: which world kits and props render (`SetBefore` / `SetAfter`). Leave the `AUDIO` line alone; `treel.py` fills it.
-- `look.ts`: time of day per second (`day` / `golden` / `workshop`), interior lamp, night mood.
+- `look.ts`: time of day per second (`day` / `golden` / `indoor` / `workshop`), interior lamp, `MOOD(f)` night-blue 0..1 (use it for sad / lonely beats, then back to warm).
 - `solids.ts`: boxes of the set for the logic/framing checkers; any gate waiver needs a reason the user accepted.
 
-Cast: the 20 characters in `library/characters/CHARACTERS.md` (ids in `engine/src/engine/chars/charparts.ts` → LOOKS/SHAPES). A new character = copy an entry, change hat/hair/outfit/colours, add the id to `Who`, in **both** `chars/` and `chars_full/charparts.ts`. Rules: `references/kit/04_SHAPE_GUIDE.md`.
+Cast: the characters in `library/characters/CHARACTERS.md` (28 so far) (ids in `engine/src/engine/chars/charparts.ts` → LOOKS/SHAPES). A new character = copy an entry, change hat/hair/outfit/colours, add the id to `Who`, in **both** `chars/` and `chars_full/charparts.ts`. Rules: `references/kit/04_SHAPE_GUIDE.md`.
+
+## Colour and light (house look, every reel, with or without a reference)
+Always bright and colourful, never pale or grey:
+- **A different bold colour per location** (e.g. office teal walls + deep blue carpet, side room mustard-orange, boss room deep red). Never two rooms in the same colour; never plain white / beige walls. Use the warm-vs-teal palette in `library/environments/ENVIRONMENTS.md` at full strength.
+- **Props in strong accents**: orange / red / teal / yellow furniture, posters, binders, plants, so every frame has 3+ clear colours.
+- **Light with shape**: `golden` (low warm sun, long raking shadows) for most stories; add warm window-light patches on floors and walls (additive quads, see `kits/office`), darker upper walls and corners (gradient quads), and use `MOOD` for a deep blue night on sad beats.
+- **Check with numbers**: `treel.py sheets` must print "bright-colour target met" (2 fps average brightness ≥ 118, saturation ≥ 30). With a reference: at least the reference's brightness and saturation. If not, recolour / relight before calling it done.
+- Lite vs Full only changes the characters (Full adds face shading); offer both on the storyboard when the user asks for "more shadow".
+
+## Any world from a reference (or from a description)
+Any place can be built (a jungle, a palace, a school, a ship…). With a reference video:
+1. `treel.py reference PROJECT VIDEO`, read every `work/reference/ref_sheet_*.jpg`, fill `reference.md`: per location the wall / floor colours, light direction and warmth, light patches, shadow strength and dark corners, camera habits (push-ins, cuts, how close).
+2. Take the **genre only**: the same colour strength, light and shadow feel and camera rhythm. **Never** copy its characters, sets, signs, props with text, jokes, shot framings or script, and never name the channel. If the user's script follows its story beat for beat, tell them once and let them decide.
+3. Build each location as a cutaway room or open set in one shared kit `engine/src/engine/kits/<world>/<world>.tsx` (copy the pattern of `kits/office/office.tsx`: canvas-painted textures, `lookToon` materials, a `<World>State` for story props, `<world>Solids()` + `<world>LogicSolids()` for the checkers). Put separate rooms far apart on x (20 m) so one kit holds them all. Keep camera elevation low in roofed rooms.
+4. New cast for the world: copy entries in **both** `chars/` and `chars_full/charparts.ts` (LOOKS + SHAPES + `Who`); new movements go in **both** `rig.tsx` files.
+5. Show it on the storyboard, compare `sheets` numbers with the reference after the render.
 
 ## New worlds (most topics need one)
-The engine ships only the 1930s downtown street (`kits/downtown`) and the corner grocery (`kits/grocery`). When the story goes elsewhere (space station, village, factory, school…):
+The engine has four worlds: the 1930s downtown street (`kits/downtown`), the corner grocery (`kits/grocery`), a space-station exercise module (`kits/station`) and a modern office with three rooms (`kits/office`). Check `library/environments/ENVIRONMENTS.md` first. When the story goes elsewhere (village, factory, school…):
 1. Build it as a **shared kit** in `engine/src/engine/kits/<world>/` (copy the pattern of `grocery/store.tsx`: `toon()` flat materials, procedural textures from `look/draw.ts`, dark ink outlines from the post chain, warm vs teal palette from `library/environments/ENVIRONMENTS.md`). Export a `<World>Set` component and a `<world>Solids()` list for the checkers.
-2. Add a line for it to `library/environments/ENVIRONMENTS.md`, so the next reel reuses it.
+2. Add a section for it to `library/environments/ENVIRONMENTS.md` (and new people to `library/characters/CHARACTERS.md`), so the next reel reuses it. Follow "Colour and light".
 3. Tell the user up front that a new world adds build time, and show it on the storyboard before any render.
 
 ## Light
@@ -77,7 +97,7 @@ Two tiers (`references/kit/08_PREMIUM_LIGHT.md`): **lite** (premium light + colo
 `references/kit/01_WORKFLOW.md` + `05_AGENT_TEAM.md` + `08_PREMIUM_LIGHT.md`: measure your frames and the user's reference frames with code (brightness, shadow area, saturation, contrast, line thickness, shot length), fix only the biggest difference, render the next version, compare from the same moment. Put every improvement into the shared engine, so the next reel starts better.
 
 ## Known limits (say them, don't hide them)
-- Only two worlds ship with the kit; new worlds are code you build (hours, not minutes).
+- Four worlds are built so far (1930s street, grocery, space-station gym, modern office: see `library/environments/ENVIRONMENTS.md`); any other world is code you build (hours, not minutes).
 - 9:16 only (the camera solver and captions are measured for 1080×1920).
 - The caption font (Archivo Black) has no Devanagari: captions are Roman or English.
 - The renderer is three.js + Remotion, not HyperFrames (an agreed exception for this style in AST_BTS, 2026-12-02).

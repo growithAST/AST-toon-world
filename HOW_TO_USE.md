@@ -93,7 +93,7 @@ The steps are the same in every tool. The AI asks, you answer, and it stops twic
 | # | Step | You do |
 |---|---|---|
 | 1 | Setup check | nothing (or say yes to installing missing parts) |
-| 2 | 7 questions: story, voice language, caption language, length, world, light, music | answer in one message |
+| 2 | 8 questions: story, voice language, caption language, length, world, light, music, reference video (optional: a video whose colours and light you like) | answer in one message |
 | 3 | Script (only if you gave a topic) | read it, say OK, **record it**, send the file path |
 | 4 | Transcription of your voice | nothing |
 | 5 | Plan: beats (shots), captions, cast, world | say OK or change it |
@@ -117,7 +117,7 @@ Tip: keep each reel in its own folder, for example `~/Videos/reels/R01_space_toi
    /ast-toon-world
    ```
    or just say: `make an ast-toon-world reel about why astronauts can't flush in space`.
-3. Answer the 7 questions. When it asks for your voice, give the full file path, e.g. `/Users/me/Desktop/voice.m4a`.
+3. Answer the 8 questions. When it asks for your voice, give the full file path, e.g. `/Users/me/Desktop/voice.m4a`.
 4. When it shows the storyboard, reply `OK` or your notes. It renders only after `OK`.
 
 If `/ast-toon-world` isn't listed, restart Claude Code (skills load at start) and check that `~/.claude/skills/ast-toon-world/SKILL.md` exists.
@@ -251,6 +251,8 @@ Options: `--look full`, `--size preview` (540×960, fast). The output is `R/rend
 ### 3.9 Check the whole video
 ```bash
 python3 scripts/treel.py sheets "$R" "$R/renders/r01_space_toilet_lite_v1.mp4"
+# optional, before planning: study a reference video's look (colours, light, camera) -> $R/work/reference/
+python3 scripts/treel.py reference "$R" "/path/to/reference.mp4"
 ```
 This makes contact sheets (a frame every 0.5 s) in `R/work/sheets/`. Look at all of them before posting.
 

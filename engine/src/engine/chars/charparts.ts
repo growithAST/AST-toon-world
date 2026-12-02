@@ -25,11 +25,11 @@ const INK_DX = 0.005, INK_DY = 0.007;   // SHAPE: brush weight - ink is heavier 
 const LIMB = '#3a2a2c';                 // stick limbs (reference: dark sticks + ball hands)
 const LIMB_INK = 0.0105;                // limb/hand/foot outline (was 9 mm)
 
-export type Who = 'goldman' | 'woman' | 'man' | 'grandma' | 'youngman' | 'youngwoman' | 'shopper' | 'shopper2' | 'kid' | 'magee' | 'preacher' | 'rancher' | 'cop';
+export type Who = 'goldman' | 'woman' | 'man' | 'grandma' | 'youngman' | 'youngwoman' | 'shopper' | 'shopper2' | 'kid' | 'magee' | 'preacher' | 'rancher' | 'cop' | 'astro' | 'astro2' | 'astro3' | 'kenji' | 'boss' | 'veteran' | 'colleague' | 'colleague2';
 export type View = 'front' | 'side' | 'back';
 type HairStyle = 'part' | 'bob' | 'bun' | 'slick' | 'kid' | 'wave';
 type HatKind = 'fedora' | 'cloche' | 'cap' | 'boater';
-type Outfit = 'suit' | 'vest' | 'overalls' | 'dress' | 'kid';
+type Outfit = 'suit' | 'vest' | 'overalls' | 'dress' | 'kid' | 'flight';
 export type Look = {
   skin: string; hair: string; hairStyle: HairStyle; hat?: HatKind; hatCol?: string; hatBand?: string;
   outfit: Outfit; main: string; second: string; accent: string; pants?: string; apron?: boolean; dots?: string; lace?: boolean;
@@ -50,6 +50,16 @@ export const LOOKS: Record<Who, Look> = {
   preacher: {skin: '#f2d4b8', hair: '#2a2024', hairStyle: 'part', hat: 'fedora', hatCol: '#26242c', hatBand: '#4a4650', outfit: 'suit', main: '#2b2a33', second: '#f8f4ea', accent: '#f8f4ea', pants: '#24232a', shoe: '#1a1618'},
   rancher: {skin: '#e2b48e', hair: '#6a4a2a', hairStyle: 'part', hat: 'fedora', hatCol: '#c89a5a', hatBand: '#6a3a1e', outfit: 'vest', main: '#8a5a32', second: '#e8d8b8', accent: '#b2391f', pants: '#4a5a7a', mustache: true, wide: 1.1, shoe: '#5a3a22'},
   cop: {skin: '#f0d0b2', hair: '#2a1f1a', hairStyle: 'part', hat: 'cap', hatCol: '#26324e', outfit: 'suit', main: '#2e3c62', second: '#e8eaf0', accent: '#d8b040', pants: '#26324e', mustache: true, shoe: '#16161c'},
+  // space-station crew (R21): one-piece flight suits, plain star patch (no agency logo / flag)
+  astro: {skin: '#efcfae', hair: '#2a1f1a', hairStyle: 'slick', outfit: 'flight', main: '#4f7fb8', second: '#2c3449', accent: '#e0662f', shoe: '#2a2a36'},
+  astro2: {skin: '#f6dcc4', hair: '#5a2e1e', hairStyle: 'bob', outfit: 'flight', main: '#3f9a8c', second: '#2c3449', accent: '#f2b234', scale: 0.96, shoe: '#2a2a36'},
+  astro3: {skin: '#d9a982', hair: '#1e1612', hairStyle: 'part', outfit: 'flight', main: '#c99a4a', second: '#3a3a48', accent: '#d0532f', mustache: true, wide: 1.1, shoe: '#2a2a36'},
+  // modern office cast (R22): no hats, plain office clothes
+  kenji: {skin: '#f2d6bd', hair: '#1e1612', hairStyle: 'slick', outfit: 'suit', main: '#2e3c62', second: '#f8f4ea', accent: '#3f9a8c', pants: '#26324e', shoe: '#1a1618'},
+  boss: {skin: '#efd2b6', hair: '#c8c6cc', hairStyle: 'part', outfit: 'suit', main: '#6b6f7e', second: '#f4ead6', accent: '#a8443a', pants: '#4a4e5a', glasses: true, wide: 1.08, shoe: '#1a1618'},
+  veteran: {skin: '#f0d0b2', hair: '#dedbe4', hairStyle: 'part', outfit: 'vest', main: '#7a8a5a', second: '#efe4cc', accent: '#8a5a32', pants: '#4a4a58', glasses: true, scale: 0.96, shoe: '#3a2620'},
+  colleague: {skin: '#f8e6d6', hair: '#2a1f1a', hairStyle: 'bob', outfit: 'dress', main: '#4f6a8a', second: '#f4ead6', accent: '#2c3449', scale: 0.97, shoe: '#2a1d1a'},
+  colleague2: {skin: '#e8c6a4', hair: '#2a2024', hairStyle: 'part', outfit: 'suit', main: '#3a3a48', second: '#e8eaf0', accent: '#d8b040', pants: '#2c2c36', shoe: '#1a1618'},
 };
 
 // ---------- SHAPE language per character (see review_shape/SHAPE_GUIDE.md) ----------
@@ -71,6 +81,14 @@ export const SHAPES: Record<Who, Shape> = {   // FACES: all heads are balls now 
   preacher:   {w: 0.98, h: 1.0, jaw: -0.05, sq: 2.3, sk: 0.02, lean: -0.011, tilt: 0.0},     // narrowest ball, stiff
   rancher:    {w: 1.05, h: 0.97, jaw: 0.14, sq: 2.45, sk: 0.03, lean: 0.018, tilt: 0.16},    // wide square jaw
   cop:        {w: 1.03, h: 0.98, jaw: 0.1, sq: 2.35, sk: 0.0, lean: 0.0, tilt: 0.0},         // square jaw, upright
+  astro:      {w: 1.0, h: 0.99, jaw: 0.0, sq: 2.2, sk: 0.02, lean: -0.01, tilt: 0.0},       // ball, upright
+  astro2:     {w: 1.0, h: 0.98, jaw: -0.04, sq: 2.05, sk: -0.03, lean: 0.014, tilt: 0.0},   // round egg
+  astro3:     {w: 1.04, h: 0.97, jaw: 0.12, sq: 2.4, sk: 0.02, lean: 0.0, tilt: 0.0},       // square jaw
+  kenji:      {w: 1.0, h: 1.0, jaw: -0.02, sq: 2.2, sk: 0.03, lean: -0.012, tilt: 0.0},     // ball, young
+  boss:       {w: 1.04, h: 0.97, jaw: 0.1, sq: 2.35, sk: -0.02, lean: 0.014, tilt: 0.0},     // square, smug
+  veteran:    {w: 1.02, h: 0.96, jaw: 0.1, sq: 2.1, sk: 0.02, lean: 0.02, tilt: 0.0},        // soft, older
+  colleague:  {w: 1.0, h: 0.98, jaw: -0.04, sq: 2.05, sk: -0.03, lean: 0.014, tilt: 0.0},    // round egg
+  colleague2: {w: 1.02, h: 0.98, jaw: 0.06, sq: 2.3, sk: 0.02, lean: -0.01, tilt: 0.0},      // squarish
 };
 type Pt = [number, number];
 /** filled brush stroke along a quadratic curve p0-c-p1 with width w0 -> wm (middle) -> w1 (pointed or blunt ends) */
@@ -332,6 +350,7 @@ export function sackFor(who: Who, view: View): Sack {
   switch (L.outfit) {
     case 'suit': return {t: wt / 2, m: wb / 2 * 1.04, my: 0.6, b: wb / 2 * 0.95, us: 0.2, ub: 0.07, hem: 0.006, lean: ln, fr, bk};
     case 'dress': return {t: wt / 2 * 0.88, m: wb / 2 * 0.98, my: 0.97, b: wb / 2, us: 0.24, ub: 0.03, hem: 0.016, lean: ln, fr: side ? 0.06 : 0, bk: side ? 0.05 : 0};
+    case 'flight':
     case 'overalls': return {t: wt / 2 * 1.04, m: wb / 2 * 1.05, my: 0.45, b: wb / 2 * 0.9, us: 0.17, ub: 0.14, hem: 0.004, lean: ln, fr: side ? 0.12 : 0, bk};
     case 'vest': return {t: wt / 2 * 0.98, m: wb / 2 * 1.02, my: 0.58, b: wb / 2 * 0.9, us: 0.26, ub: 0.16, hem: 0.004, lean: ln, fr, bk};
     default: return {t: wt / 2, m: wb / 2 * 1.06, my: 0.55, b: wb / 2 * 0.88, us: 0.32, ub: 0.2, hem: 0.0, lean: ln, fr, bk};
@@ -414,6 +433,21 @@ export function bodyTex(who: Who, view: View): PartTex {
         g.beginPath(); g.rect(bx - 0.055, top + 0.23, 0.11, 0.08); g.setLineDash([0.008, 0.007]); g.lineWidth = 0.004; g.strokeStyle = '#e8c060'; g.stroke(); g.setLineDash([]);
         for (const x of side ? [bx - bw + 0.02] : [bx - bw + 0.02, bx + bw - 0.02]) { g.beginPath(); g.arc(x, top + 0.19, 0.014, 0, 7); fillInk(g, L.accent, 0.005); }
         if (!side) lineP([[0, -0.1], [0, bot]], 0.005, 'rgba(36,23,38,.45)');
+      }
+    } else if (L.outfit === 'flight') {
+      // one-piece flight suit: dark belt, zip, collar tabs, round star patch (left chest), name tape (right chest)
+      band(-0.17, -0.12, L.second);
+      if (back) { lineP([[-0.2, top + 0.12], [0.2, top + 0.12]], 0.005, 'rgba(36,23,38,.4)'); }
+      else {
+        const cx = side ? 0.09 : 0;
+        lineP([[cx, top + 0.02], [cx, bot]], 0.006, 'rgba(36,23,38,.55)');
+        g.beginPath(); g.moveTo(cx - 0.085, top + 0.01); g.lineTo(cx, top + 0.075); g.lineTo(cx - 0.035, top + 0.095); g.closePath(); fillInk(g, L.main, 0.006);
+        if (!side) { g.beginPath(); g.moveTo(cx + 0.085, top + 0.01); g.lineTo(cx, top + 0.075); g.lineTo(cx + 0.035, top + 0.095); g.closePath(); fillInk(g, L.main, 0.006); }
+        const px = side ? cx + 0.05 : -0.095, py = top + 0.2;
+        g.beginPath(); g.arc(px, py, 0.042, 0, 7); fillInk(g, L.accent, 0.006);
+        g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 0.011 : 0.026; g.lineTo(px + r * Math.cos(a), py + r * Math.sin(a)); } g.closePath(); g.fillStyle = '#fff6e0'; g.fill();
+        if (!side) { g.beginPath(); g.rect(0.045, top + 0.18, 0.1, 0.035); fillInk(g, '#f4ead6', 0.005); lineP([[0.058, top + 0.198], [0.132, top + 0.198]], 0.004, 'rgba(36,23,38,.6)'); }
+        g.beginPath(); g.rect(-0.5, top + 0.33, 1, 0.012); g.fillStyle = 'rgba(255,255,255,.18)'; g.fill();
       }
     } else if (L.outfit === 'dress') {
       if (L.dots) { g.fillStyle = L.dots; let r = 0; for (let y = top + 0.03; y < bot; y += 0.055, r++) for (let x = -0.33 + (r % 2) * 0.0325; x < 0.34; x += 0.065) { g.beginPath(); g.arc(x, y, 0.0085, 0, 7); g.fill(); } }

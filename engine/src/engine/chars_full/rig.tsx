@@ -9,7 +9,7 @@ import {CART_K, SHAPES, SK, LOOKS, FACE, Who, View, Expr, Vis, HandK, EXPR, Part
 
 type V3 = [number, number, number];
 export type ActName = 'idle' | 'walk' | 'talk' | 'push' | 'point' | 'cross' | 'flex' | 'shrug' | 'slump' | 'bounce' | 'cheer' | 'tired' | 'tiredWalk'
-  | 'wink' | 'lookSide' | 'think' | 'present' | 'proud' | 'eureka' | 'pull' | 'wave';
+  | 'wink' | 'lookSide' | 'think' | 'present' | 'proud' | 'eureka' | 'pull' | 'wave' | 'run' | 'cycle' | 'squat' | 'lift';
 export type PersonP = {
   who: Who; p: V3; act?: ActName; expr?: Expr;
   from?: {act: ActName; expr?: Expr}; k?: number;     // cross-fade from a previous action (k: 0 = from, 1 = act)
@@ -81,6 +81,11 @@ const armIK = (tx: number, ty: number, bend: 1 | -1, side: View = 'front'): Arm 
 };
 const HIP_HAND: Arm = armIK(0.2, 0.03, 1);
 
+/** R21 space gym: seatless-bike crank relative to the hips (forward x, down y, radius) and the hip height on the bike */
+export const CRANK: [number, number, number] = [0.12, -0.27, 0.07];
+export const CYC_HIP = 0.6;
+/** ARED squat depth 0..1 for frame f (shared with the set, which places the bar) */
+export const squatK = (f: number) => 0.5 - 0.5 * Math.cos((TAU * f) / 45);
 function legSide(ph: number, amp: number, knee = 0.9): Leg {
   const th = amp * Math.sin(ph), sw = pos(Math.cos(ph));
   return [th, -(0.05 + knee * sw * sw), -0.45 * pos(-Math.sin(ph)) * pos(Math.cos(ph) + 0.2), 0];
@@ -236,6 +241,40 @@ const ACTS: Record<ActName, (c: Ctx) => Pose> = {
     return p;
   },
   wave: (c) => { const p = idle(c), e = backOut(c.lf / 8); p.aR = blendArm(p.aR, [2.3, 0.35 + 0.4 * Math.sin(c.f * 0.55), 0], e); p.hR = 'open'; p.hd = 0.05; return p; },
+  // ---- R21 space-gym actions (engine v1.2) ----
+  run: (c) => {   // treadmill run in place: bigger stride, bent pumping arms, forward lean
+    const pace = c.pace * 1.7, p = walk(c, 1.4, pace), ph = TAU * pace * c.t + c.s * 2;
+    if (c.view === 'side') { p.lean = 0.16; p.aR = [0.8 * Math.sin(ph - 0.3), 1.5, 0]; p.aL = [-0.8 * Math.sin(ph - 0.3), 1.5, 0]; }
+    else { p.aR = [0.25 + 0.15 * Math.sin(ph), 1.3, 0]; p.aL = [0.25 - 0.15 * Math.sin(ph), 1.3, 0]; }
+    p.y = 0.03 * Math.abs(Math.sin(ph)); p.hL = p.hR = 'fist'; return p;
+  },
+  cycle: (c) => {   // seatless bike: feet clipped to pedals on a crank circle (2-bone leg IK), hips held at CYC_HIP, hands on the bar
+    const p = idle(c), ph = TAU * 1.05 * c.t + c.s, T = SK.T, S = SK.S;
+    const leg = (a: number): Leg => {
+      const fx = CRANK[0] + CRANK[2] * Math.cos(a), fy = CRANK[1] + CRANK[2] * Math.sin(a), d = cl(Math.hypot(fx, fy), 0.05, T + S - 1e-3);
+      const b = Math.atan2(fx, -fy), A = Math.acos(cl((T * T + d * d - S * S) / (2 * T * d), -1, 1)), l0 = b + A;
+      const kx = T * Math.sin(l0), ky = -T * Math.cos(l0), sh = Math.atan2(fx - kx, -(fy - ky));
+      return [l0, sh - l0, 0, 0];
+    };
+    p.lL = leg(ph); p.lR = leg(ph + Math.PI);
+    const dr = (l: Leg) => SK.T * Math.cos(l[0]) + SK.S * Math.cos(l[0] + l[1]) + SK.FH;
+    p.y = CYC_HIP - Math.max(dr(p.lL), dr(p.lR));
+    if (c.view === 'side') { p.lean = 0.22; p.aR = armIK(0.3, 0.3, -1, 'side'); p.aL = armIK(0.28, 0.31, -1, 'side'); }
+    else { p.aR = armIK(0.16, 0.28, 1); p.aL = armIK(0.16, 0.28, 1); }
+    p.hL = p.hR = 'fist'; p.tilt = 0.015 * Math.sin(ph * 2); return p;
+  },
+  squat: (c) => {   // ARED squat: bar on the shoulders (hands up beside the head), knees bend on a 1.5 s cycle (squatK)
+    const p = idle(c), k = squatK(c.f + c.s * 9);
+    p.lL = [0.12 + 0.1 * k, 0, 0, 0.5 * k]; p.lR = [0.12 + 0.1 * k, 0, 0, 0.5 * k];
+    p.aL = armIK(0.27, SK.SY + 0.07, -1); p.aR = armIK(0.27, SK.SY + 0.07, -1); p.hL = p.hR = 'fist';
+    p.tsy = 1 - 0.03 * k; p.hd = 0.02 * Math.sin(c.t * 2); p.lookY = -0.01 * k; p.sweat = 0.6;
+    return p;
+  },
+  lift: (c) => {   // one-arm curl: right forearm up holding a dumbbell, small pumps
+    const p = idle(c), e = backOut(c.lf / 8), pump = Math.pow(pos(Math.sin(c.f * 0.22)), 2);
+    p.aR = blendArm(p.aR, [0.35 + 0.1 * pump, 2.2 - 0.3 * pump, 0], e); p.hR = 'fist'; p.aL = HIP_HAND;
+    p.tilt = -0.03 * e; p.tsy = 1.02; return p;
+  },
 };
 function blendArm(a: Arm, b: Arm, k: number): Arm { return [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)]; }
 

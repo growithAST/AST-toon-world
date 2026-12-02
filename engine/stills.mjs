@@ -3,12 +3,13 @@
 import {bundle} from '@remotion/bundler';
 import {renderStill, selectComposition} from '@remotion/renderer';
 import path from 'path';
+import {fileURLToPath} from 'url';
 import fs from 'fs';
 import webpack from 'webpack';
 
 const [slug, out, frames, look = 'lite', scale = '0.5'] = process.argv.slice(2);
 if (!slug || !out || !frames) { console.error('usage: node stills.mjs <slug> <outDir> <frames> [lite|full] [scale]'); process.exit(2); }
-const here = path.dirname(new URL(import.meta.url).pathname);
+const here = path.dirname(fileURLToPath(import.meta.url));   // fileURLToPath: folders with spaces (%20) work
 fs.mkdirSync(out, {recursive: true});
 // same webpack override as remotion.config.ts (the bundle() API does not read that file)
 const webpackOverride = (c) => {

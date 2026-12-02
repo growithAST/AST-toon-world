@@ -24,8 +24,16 @@ All share one style: white ball head (#fdf9f6), dot eyes, line mouth, thin dark 
 | 18 | `paperboy` | Paperboy | child | red cap, cream shirt, grey shorts | round, big head |
 | 19 | `mechanic` | Mechanic | adult man | blue cap, blue overalls over cream shirt, big arms | wide square jaw |
 | 20 | `baker` | Baker | adult woman | wavy hair, pink dress with dots, apron | round |
+| 21 | `astro` | Astronaut (R21 hero) | adult man | blue one-piece flight suit, dark belt, orange star patch, name tape | upright ball |
+| 22 | `astro2` | Astronaut | adult woman | teal flight suit, yellow star patch, bob hair | round egg |
+| 23 | `astro3` | Astronaut | adult man | ochre flight suit, red star patch, mustache, a bit wide | square jaw |
+| 24 | `kenji` | Young office worker (R22 hero) | adult man | slick black hair, navy suit, white shirt, teal tie | young ball |
+| 25 | `boss` | Office boss | older man | grey hair, round glasses, grey suit, red tie, a bit wide | square, smug |
+| 26 | `veteran` | Old office man | elderly man | white hair, glasses, olive cardigan vest | soft, a bit smaller |
+| 27 | `colleague` | Office colleague | adult woman | black bob, slate-blue dress | round egg |
+| 28 | `colleague2` | Office colleague | adult man | dark suit, light shirt, mustard tie | squarish |
 
 ## Make your own
-Copy any entry in LOOKS/SHAPES and change: hat (fedora/cloche/cap/boater), hairStyle (part/bob/bun/slick/kid/wave), outfit (suit/vest/overalls/dress/kid), main/second/accent colours, glasses, mustache, apron, dots, scale (kids ~0.65), wide (big men ~1.1–1.2). Add the new id to the `Who` type.
+Copy any entry in LOOKS/SHAPES and change: hat (fedora/cloche/cap/boater), hairStyle (part/bob/bun/slick/kid/wave), outfit (suit/vest/overalls/dress/kid/flight), main/second/accent colours, glasses, mustache, apron, dots, scale (kids ~0.65), wide (big men ~1.1–1.2). Add the new id to the `Who` type.
 
 Expressions (`Expr` in charparts.ts): neutral, happy, fake, sad, smirk, worried, surprised, closed, wink, angry, smug, tired, proud, rage, grin, shock — plus talking mouth shapes.
