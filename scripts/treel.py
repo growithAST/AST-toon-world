@@ -124,7 +124,7 @@ def cmd_init(a):
         "voice": "assets/voice.wav",
         "beats": [{"name": "hook", "w": [0, 0], "what": "who / where / what happens"}],
         "captions": [],
-        "music": {"file": None, "bed_db": -26},
+        "music": {"file": None, "bed_db": -26, "sfx": None, "sfx_db": -8},
         "_help": "beats: one per shot, w = [first, last] word index from work/words_index.txt (names = letters/digits/_). "
                  "captions: [{w:[i,j], text:'1-3 words'}] written by Claude (Roman Hinglish for a Hindi voice); empty = auto from the words (English only). "
                  "music.file = path to a track; bed_db = level of the bed under the voice."
@@ -274,6 +274,11 @@ def sync(P, plan):
     v = f"'{slug}/voice.wav'" if voice.exists() else 'null'
     if voice.exists():
         shutil.copy2(voice, pub / 'voice.wav')
+    plates = P / 'story' / 'plates'   # optional photo plates for a story Hud (staticFile('<slug>/plates/<name>'))
+    if plates.is_dir():
+        if (pub / 'plates').exists():
+            shutil.rmtree(pub / 'plates')
+        shutil.copytree(plates, pub / 'plates')
     s2 = re.sub(r"export const AUDIO:[^\n]*", f"export const AUDIO: {{voice: string | null; bed: string | null}} = {{voice: {v}, bed: null}};", s, count=1)
     setf.write_text(s2, encoding='utf-8')
     return slug
@@ -334,7 +339,11 @@ def cmd_storyboard(a):
         shutil.rmtree(SB)
     SB.mkdir(parents=True)
     bf = beat_frames(P, plan)
-    run([str(Path(node_dir()[0]) / 'node'), 'stills.mjs', slug, str(SB), ','.join(str(f) for *_, f in bf), look, '0.5'], cwd=ENG)
+    # SB_PAR=3: split the stills over N renderers at once (a 25-beat board: 4.5 min -> ~2 min on 4 cores); default 1 = one after another
+    n = max(1, int(os.environ.get('SB_PAR', '1')))
+    ps = [subprocess.Popen([str(Path(node_dir()[0]) / 'node'), 'stills.mjs', slug, str(SB), ','.join(str(f) for *_, f in bf[i::n]), look, '0.5'], cwd=ENG, env=env()) for i in range(n) if bf[i::n]]
+    if any([p.wait() for p in ps]):
+        sys.exit('storyboard stills failed')
     pngs = sorted(SB.glob('f*.png'))
     cols = min(6, len(pngs)); rows = (len(pngs) + cols - 1) // cols
     lst = SB / 'list.txt'
@@ -374,19 +383,30 @@ def cmd_preview(a):
 
 def add_music(P, plan, video, out):
     m = plan.get('music') or {}
-    f = m.get('file')
-    if not f:
+    f, fx = m.get('file'), m.get('sfx')
+    if not f and not fx:
         shutil.copy2(video, out); return False
-    f = (P / f) if not Path(f).is_absolute() else Path(f)
-    if not f.exists():
-        sys.exit(f'music file not found: {f}')
-    bed = float(m.get('bed_db', -26))
+    def path(x):
+        x = (P / x) if not Path(x).is_absolute() else Path(x)
+        if not x.exists():
+            sys.exit(f'audio file not found: {x}')
+        return x
     D = dur_of(video)
-    # music looped under the voice, ducked while the voice speaks, faded at the end; voice untouched
-    fc = (f"[1:a]aloop=loop=-1:size=2e9,atrim=0:{D:.3f},volume={bed}dB,afade=t=out:st={max(0, D - 1.5):.3f}:d=1.5[m];"
-          f"[0:a]asplit=2[v][sc];[m][sc]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=400[md];"
-          f"[v][md]amix=inputs=2:normalize=0,alimiter=limit=0.84[a]")
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(video), '-i', str(f), '-filter_complex', fc, '-map', '0:v', '-map', '[a]',
+    ins, fc, mix = ['-i', str(video)], '[0:a]asplit=2[v][sc];', ['[v]']
+    if f:
+        bed = float(m.get('bed_db', -26)); ins += ['-i', str(path(f))]
+        # music looped under the voice, ducked while the voice speaks, faded at the end; voice untouched
+        fc += (f"[1:a]aloop=loop=-1:size=2e9,atrim=0:{D:.3f},volume={bed}dB,afade=t=out:st={max(0, D - 1.5):.3f}:d=1.5[m];"
+               f"[m][sc]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=400[md];")
+        mix.append('[md]')
+    else:
+        fc += '[sc]anullsink;'
+    if fx:
+        # sound effects: one track already timed to the voice, not ducked
+        ins += ['-i', str(path(fx))]; k = len(ins) // 2 - 1
+        fc += f"[{k}:a]atrim=0:{D:.3f},volume={float(m.get('sfx_db', -8))}dB[fx];"; mix.append('[fx]')
+    fc += f"{''.join(mix)}amix=inputs={len(mix)}:normalize=0,alimiter=limit=0.84:level=disabled[a]"   # level=disabled: no auto make-up gain (it pushed true peaks to 0 dBFS -> AAC crackle)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', *ins, '-filter_complex', fc, '-map', '0:v', '-map', '[a]',
                     '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', str(out)], check=True)
     return True
 
@@ -407,7 +427,7 @@ def cmd_render(a):
     while list(R.glob(f'{slug}_{look}_v{n}*.mp4')):
         n += 1
     raw = R / f'.{slug}_{look}_v{n}_raw.mp4'
-    run([npx(), 'remotion', 'render', 'src/index.ts', comp, str(raw), '--codec', 'h264', '--crf', '18', '--concurrency', '2'],
+    run([npx(), 'remotion', 'render', 'src/index.ts', comp, str(raw), '--codec', 'h264', '--crf', '18', '--image-format', 'png', '--concurrency', '2'] + (['--browser-executable', os.environ['TOON_BROWSER']] if os.environ.get('TOON_BROWSER') else []),
         cwd=ENG, extra={'VIDEO': slug, 'REMOTION_LOOK': look})
     out = R / f'{slug}_{look}_v{n}{"" if a.size == "full" else "_preview"}.mp4'
     music = add_music(P, plan, raw, out)

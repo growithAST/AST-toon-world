@@ -19,6 +19,9 @@ export type Setup = {
   why?: string;
   // ---- continuous takes (v4): how the camera travels INTO this key from the previous key of the take ----
   move?: Move; lead?: number; dur?: number; bump?: number; blur?: number;
+  hand?: number;         // CINE: handheld operator sway, degrees (0.3 subtle, 0.8 tense, 1.5 panic); blends across moves
+  box?: [number, number, number, number, number, number];   // CINE: the camera must stay inside [x0, x1, y0, y1, z0, z1] (a closed room): a camera
+                         // that would sit behind a wall moves forward along its view and widens the lens so the subject keeps its framing
 };
 export type Move = 'arc' | 'pullpush' | 'pan' | 'dolly' | 'whip';
 const U = (at: number, sub: string | string[], size: Size, az: number, el: number, fov: number, o: Partial<Setup> = {}): Setup =>

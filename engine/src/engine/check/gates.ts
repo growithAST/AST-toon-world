@@ -2,7 +2,7 @@
 //   npx tsx --tsconfig src/videos/<id>/tsconfig.json src/engine/check/gates.ts        (render.command runs it first)
 // Gates
 //   LOGIC     people through people / cars / buildings / meters / tables (check_logic: PP PCAR CC PS PM PT)
-//   FLOOR     a standing person, cart or car not on the floor (sunk or floating); a carried basket below the floor
+//   FLOOR     a standing person, cart or car not on the floor (sunk or floating; ENGINE v1.3: not a person marked climb = on stairs / a ladder); a carried basket below the floor
 //   CAMIN     camera inside set geometry, a car or a cart, or under the floor (check_framing)
 //   CAMFACE   camera closer than 0.5 m to any character's head that is in view (camera inside / grazing a face)
 //   CROP      the subject's face cut by the frame (unless the setup is marked ecu)
@@ -15,7 +15,9 @@ import {stage, velocities} from '../core/staging';
 import {camAt, applyCam, oldF, charPts, ASPECT} from '../camera/camera';
 import {check} from './check_framing';
 import {logic} from './check_logic';
-import {GATE_WAIVERS} from '@story/solids';
+import {GATE_WAIVERS, LOGIC_SOLIDS} from '@story/solids';
+/** ENGINE v1.2 PLATFORM: a person may stand on top of a logic solid (a hill top, a ship deck): feet at its top, inside its footprint */
+const onPlatform = (p: [number, number, number]) => LOGIC_SOLIDS.some((b) => Math.abs(b[3] - p[1]) < 0.04 && p[0] >= b[0] && p[0] <= b[1] && p[2] >= b[4] && p[2] <= b[5]);
 
 const HARD = ['LOGIC', 'FLOOR', 'CAMIN', 'CAMFACE', 'CROP', 'OCCL', 'FGBLOCK'];
 type G = {kind: string; key: string; f: number; msg: string};
@@ -29,7 +31,7 @@ const cam = new THREE.PerspectiveCamera(40, ASPECT, 0.05, 80);
 for (let fr = 0; fr < TOTAL; fr++) {
   const rt = fr / 30, f = oldF(rt), st = stage(f), vel = velocities(f, st), c = camAt(rt); applyCam(cam, c);
   st.people.forEach((p, i) => {
-    if (!p.inCar && !p.sit && Math.abs(p.p[1]) > 0.02) out.push({kind: 'FLOOR', key: c.key, f: fr, msg: `${p.who} ${p.p[1] > 0 ? 'floating' : 'sunk'} y=${p.p[1].toFixed(2)}`});
+    if (!p.inCar && !p.sit && !p.climb && Math.abs(p.p[1]) > 0.02 && !onPlatform(p.p)) out.push({kind: 'FLOOR', key: c.key, f: fr, msg: `${p.who} ${p.p[1] > 0 ? 'floating' : 'sunk'} y=${p.p[1].toFixed(2)}`});
     if (p.bg && Math.abs(p.p[0] - c.p.x) > 32) return;
     const q = charPts(p, f, c.p, vel[i]);
     if (q.basket && q.basket.y < -0.04) out.push({kind: 'FLOOR', key: c.key, f: fr, msg: `${p.who} basket sinks into the floor (bottom y=${q.basket.y.toFixed(2)})`});   // q.basket = basket bottom; <= 4 cm graze is invisible
