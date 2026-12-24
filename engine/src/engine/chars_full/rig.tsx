@@ -962,8 +962,8 @@ export const Character: React.FC<{c: PersonP; f: number; cam: THREE.Vector3; vel
           {!!L.sarungHD && !c.noLegs && <Part p={sarungTex(L.sarungHD, side)} z={0.0098} />}
           <group position={[p.x, 0, 0]} rotation={[0, 0, torsoRot]}>
             <Part p={bodyTex(c.who, view, dir < 0 && !side && (!!L.num || !!L.hd), !!c.noLegs && !!L.phones && !!L.limbs)} z={Z.body} sy={p.tsy} />{L.hdBody === 'nyd' && <Part p={pinggangTex(c.who, view, dir < 0 && !side)} z={Z.body + 0.0006} sy={p.tsy} />}
-            {c.guitar && (side ? <group position={[-0.075, 0.2, Z.body - 0.006]} rotation={[0, 0, 1.15]}><Part p={guitarTex()} /></group>
-              : !back && <group position={[0.045, 0.15, Z.body + 0.004]} rotation={[0, 0, -0.42]}><Part p={guitarTex()} /></group>)}
+            {c.guitar && (side ? <group position={[-0.075, 0.2, Z.body - 0.006]} rotation={[0, 0, 1.15]}><Part p={guitarTex(!!L.hd)} /></group>
+              : !back && <group position={[0.045, 0.15, Z.body + 0.004]} rotation={[0, 0, -0.42]}><Part p={guitarTex(!!L.hd)} /></group>)}
             {arm(p.aL, sg, shx[0], (c.act === 'piala' || c.act === 'lepasbaju' || c.act === 'pasangwig') && !back ? 0.0505 : Z.aL, side, p.stL, p.hL, false, !!L.watch && !L.jamKanan && (micW || !(lc && c.mic === 'L')), false, 0, c.mic === 'L' && !side ? -0.3 : 0, false, false, c.propL)}
             {c.bantal && c.bantal !== 'muka' && !back && <Part p={cushionTex(!!L.hd)} x={side ? 0.13 : 0.01} y={0.17} z={Z.body + 0.006} sx={side ? 0.6 : 1} />}{c.bantal === 'muka' && <Part p={cushionTex(true)} x={0.02} y={0.66} z={0.0445} />}
             {arm(p.aR, 1, shx[1], (c.act === 'tutup' || c.act === 'bibir' || c.act === 'kipas' || c.act === 'piala' || DEPAN.has(c.act ?? '')) && !back ? 0.052 : Z.aR, false, p.stR, p.hR, !!c.basket, !!L.watch && !!L.jamKanan || !!lc && !!L.watch && c.mic === 'L' && !micW, !!c.phone, c.bottle ?? 0, c.mic && (side || c.mic === 'R') ? (side ? 0.15 : 0.3) : 0, !!c.obor, !!c.axe, c.prop === 'tumbler' || c.prop === 'piala' || DUA.has(c.act ?? '') ? undefined : c.prop)}
@@ -978,8 +978,8 @@ export const Character: React.FC<{c: PersonP; f: number; cam: THREE.Vector3; vel
                 <Part p={headTex(c.who, view)} />
                 {/* FACES: 3/4 turn - features slide up to ~0.16 m*turn toward the look side and compress; eyes sit low and close under the brows */}
                 {!back && <group position={[(side ? 0.12 : 0.16) * turn * hk, p.lookY * hk, 0.002]} scale={[hk * (1 - 0.22 * Math.min(1, Math.abs(turn))), hk, 1]}>
-                  <Part p={eyesTex(eyeK, p.look * 2.2)} x={p.look * 0.024} y={-0.004} z={0.001} />
-                  <Part p={browsTex(ex.b, CR)} x={p.look * 0.014} y={(CR ? 0.057 : 0.066) + p.brow} z={0.0015} />
+                  <Part p={eyesTex(eyeK, p.look * 2.2, !!L.cantik)} x={p.look * 0.024} y={-0.004} z={0.001} />
+                  <Part p={browsTex(ex.b, CR, !!L.cantik)} x={p.look * 0.014} y={(CR ? 0.057 : 0.066) + p.brow} z={0.0015} />
                   <Part p={mouthTex(ex.m, p.vis)} x={p.look * 0.016 + (side ? 0.012 : 0)} y={-0.112} z={0.001} />
                   <Part p={accTex(c.who, side)} z={0.002} />
                   {c.tempel && <>{(c.tempel.janggut ?? 0) > 0.02 && <Part p={tempelTex('janggut')} y={-0.15} sx={lerp(0.5, 0.78, c.tempel.janggut!)} sy={c.tempel.janggut!} z={0.0042} />}
